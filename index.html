@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quaderno di studio</title>
+<meta name="theme-color" content="#122056">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EzStudy">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7ff,#0d1428);--pa:light-dark(#ffffff,#151e38);--gr:light-dark(#dfe6f8,#18223f);--ink:light-dark(#122056,#e9eeff);--mu:light-dark(#56628c,#a3aed6);--red:light-dark(#d8312b,#ff6e61);--hl:light-dark(#fff1a1,#3d3c18);--ok:light-dark(#17804c,#5ad597);--line:light-dark(#c9d3ee,#2a3760)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background-color:var(--bg);background-image:linear-gradient(var(--gr) 1px,transparent 1px),linear-gradient(90deg,var(--gr) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:Archivo,Inter,system-ui,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(36px,7vw,52px);font-weight:800}h2{font-size:clamp(24px,4vw,32px);font-weight:800;margin-top:1.4em}h3{font-size:20px;font-weight:700;margin-top:1.2em}
+p{margin:.5em 0}a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:2px solid var(--ink);background:var(--pa);padding:8px 16px;font-weight:600}
+button.pri{background:var(--ink);color:var(--pa)}button.ghost{border-color:var(--line)}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mu{color:var(--mu)}.sm{font-size:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sheet{background:var(--pa);border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0}
+.bar{height:10px;background:var(--gr);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);border-radius:6px}.bar.r i{background:var(--red)}
+.fx{background:var(--hl);padding:8px 12px;border-radius:6px;margin:10px 0;font-weight:500;overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#tb{position:sticky;top:0;z-index:30;background:var(--ink);color:var(--pa);display:none;align-items:center;gap:12px;padding:8px max(16px,4vw);flex-wrap:wrap}
+#tb.on{display:flex}#tb.done{background:var(--red)}#tb b{font:800 22px Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums}
+#tb button{border-color:var(--pa);background:transparent;color:var(--pa);min-height:40px;margin-left:auto}
+</style>
+<div id="tb" role="status"><span id="tbl">Sessione lunga</span><b id="tbt">00:00</b><button id="tbe" type="button">Fine, registra</button></div>
+
+<style>
+#view{max-width:860px;margin:0 auto;padding:clamp(20px,4vw,40px) max(16px,4vw) 24px}
+.date{font-weight:600;color:var(--mu);margin:0 0 6px;text-transform:capitalize}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:2px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:600}
+.chip.on{background:var(--ink);color:var(--pa);border-color:var(--ink)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+@media(max-width:700px){.modes{grid-template-columns:minmax(0,1fr)}}
+.mode{background:var(--pa);border:2px solid var(--ink);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px;text-align:left;min-height:190px}
+.mode.main{background:var(--ink);color:var(--pa)}
+.mode .n{font:800 clamp(64px,10vw,92px)/0.9 Archivo,Inter,sans-serif;letter-spacing:-.02em}
+.mode .n small{font-size:.35em;font-weight:700;letter-spacing:0;margin-left:4px}
+.mode .t{font-weight:700;font-size:18px}.mode .d{font-size:15px;opacity:.85}
+.mode .row{margin-top:auto}.mode.main button{border-color:var(--pa)}
+.mode button.go{margin-top:auto;align-self:flex-start}
+.today{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.big{font:800 40px/1 Archivo,Inter,sans-serif}
+</style>
+<main id="view"></main>
+
+<style>
+.ulist{list-style:none;padding:0;margin:10px 0}
+.ulist a{display:grid;grid-template-columns:44px minmax(0,1fr) 70px;gap:12px;align-items:center;text-decoration:none;background:var(--pa);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+.ulist .num{font:800 26px Archivo,Inter,sans-serif;color:var(--mu)}
+.ulist .cur .num{color:var(--red)}
+.tag{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:0 8px;font-size:13px;font-weight:600;margin-left:6px}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.chk input{width:24px;height:24px;margin-top:2px;accent-color:var(--ink);flex:none}
+.exam{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.st{border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;min-height:40px;white-space:nowrap}
+.st.s1{border-color:var(--red);color:var(--red)}.st.s2{background:var(--ink);color:var(--pa);border-color:var(--ink)}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600;min-height:32px}
+.lesson h3{margin-top:1.4em}.lesson p,.lesson li{max-width:68ch}
+.prob{background:var(--pa);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.prob details{border:0;padding:6px 0 0}
+.bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;height:160px;margin-top:10px}
+.bars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.bars i{display:block;width:100%;background:var(--ink);border-radius:4px 4px 0 0;min-height:2px}
+.bars .t i{background:var(--red)}.bars span{font-size:13px;color:var(--mu)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.figs .sheet{margin:0}
+textarea{width:100%;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:var(--pa);border:2px solid var(--line);border-radius:10px;padding:10px;min-height:90px}
+.doubt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.doubt input{width:24px;height:24px;margin-top:2px;accent-color:var(--ink)}
+.doubt.done p{text-decoration:line-through;color:var(--mu)}
+.doubt button{min-height:40px;padding:4px 10px;border-color:var(--line);font-weight:500}
+</style>
+
+<style>
+#ov{position:fixed;inset:0;background:var(--pa);z-index:40;overflow:auto;display:none}
+#ov.on{display:block}
+#ovi{max-width:680px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,4vw) 40px}
+.otop{display:flex;align-items:center;gap:12px;margin-bottom:22px}.otop .bar{flex:1}
+.kind{font-weight:700;color:var(--mu);font-size:14px;margin:0 0 6px}
+.q{font-size:clamp(20px,3.6vw,26px);font-weight:600;line-height:1.35;margin:8px 0 18px}
+.card{border:2px solid var(--ink);border-radius:16px;padding:22px;min-height:160px}
+.ans{border-top:2px dashed var(--line);margin-top:18px;padding-top:14px;font-size:18px}
+.opt{display:block;width:100%;text-align:left;margin:10px 0;border:2px solid var(--line);font-weight:500;font-size:18px;padding:12px 16px}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--pa))}
+.opt.ko{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--pa))}
+.why{background:var(--hl);border-radius:10px;padding:12px 14px;margin:14px 0}
+.grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.grades button{padding:8px 6px;font-size:15px}
+.next{margin-top:18px;width:100%}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--pa);padding:10px 16px;border-radius:10px;z-index:50;display:none;align-items:center;gap:12px;max-width:calc(100% - 32px)}
+#toast.on{display:flex}#toast button{min-height:36px;border-color:var(--pa);background:transparent;color:var(--pa);padding:2px 10px}
+</style>
+<div id="ov" role="dialog" aria-modal="true" aria-label="Sessione di studio"><div id="ovi"></div></div>
+<div id="toast" role="status"></div>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--pa);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
+nav a{display:flex;align-items:center;justify-content:center;min-height:58px;color:var(--mu);text-decoration:none;font-weight:600;font-size:15px}
+nav a.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--red)}
+</style>
+<nav id="nav"><a href="#oggi" data-r="oggi">Oggi</a><a href="#percorso" data-r="percorso">Percorso</a><a href="#dubbi" data-r="dubbi">Dubbi</a><a href="#progressi" data-r="progressi">Progressi</a></nav>
+
+<script>
+{
+/* ================= CONTENUTI ================= */
+const UNITS=[
+{id:'m0',t:'Come si studia',d:'Il metodo prima della materia: dieci minuti che cambiano tutto il resto.',
+s:[
+{h:'Rileggere non è studiare',b:`<p>Rileggere e sottolineare danno la sensazione di sapere, perché il testo diventa familiare. Ma all'esame nessuno ti mostra il testo: devi <b>tirarlo fuori dalla memoria</b>.</p><p>Quello che funziona davvero è il <b>richiamo attivo</b>: chiudi il libro, prova a scrivere o dire quello che ricordi, poi controlli. Fa più fatica, ed è proprio quella fatica che fissa.</p>`},
+{h:'Ripassare a intervalli crescenti',b:`<p>Si dimentica in fretta, ma ogni ripasso fatto <i>quando stai per dimenticare</i> allunga la durata del ricordo. Intervalli tipici: 1, 2, 4, 8, 16 giorni.</p><p>Le schede di quest'app fanno il conto da sole: tu rispondi onestamente con <b>Non lo sapevo</b>, <b>Incerto</b> o <b>Lo sapevo</b>, e l'app decide quando riproportela.</p>`},
+{h:'In matematica si impara facendo',b:`<p>La teoria si capisce leggendo, ma si impara solo con gli esercizi a mano. Lo schema migliore: guarda un esempio svolto, poi rifai da solo uno simile senza guardare, poi passa a esercizi misti.</p><p>Tieni sempre un quaderno vicino: le sessioni lunghe sono quelle con carta e penna.</p>`},
+{h:'Mescolare i tipi di esercizio',b:`<p>Fare 20 esercizi uguali di fila sembra produttivo, ma il cervello va in automatico. Alternare tipi diversi ti costringe ogni volta a chiederti <i>quale metodo serve qui?</i>, che è esattamente quello che succede all'esame. Le sessioni da 10 minuti mescolano apposta.</p>`},
+{h:'Spiegalo come a un ragazzino',b:`<p>Tecnica Feynman: spiega un argomento ad alta voce, con parole semplici, come a qualcuno che non ne sa niente. Dove ti inceppi o usi parole che non sapresti definire, lì c'è un buco.</p><p>Annota quel buco nella sezione <b>Dubbi</b> e riprendilo nella prossima sessione lunga.</p>`},
+{h:'Sonno, turni e minimo vitale',b:`<p>La memoria si consolida dormendo. Dopo un turno di notte è meglio fare 10 minuti di schede e andare a letto che tre ore di studio da stanco.</p><p>Regola d'oro: un <b>minimo vitale di 10 minuti al giorno</b>, anche nei giorni peggiori. La costanza conta più della durata: 20 minuti tutti i giorni battono 3 ore la domenica.</p>`}],
+c:[['Perché rileggere funziona poco?','Rende il testo familiare ma non allena a ricordarlo. Meglio interrogarsi: richiamo attivo.'],['Cos’è la ripetizione spaziata?','Ripassare a intervalli crescenti (1, 2, 4, 8… giorni), poco prima di dimenticare.'],['Cosa vuol dire mescolare gli esercizi (interleaving)?','Alternare tipi di problemi diversi nella stessa sessione, così devi riconoscere ogni volta il metodo giusto.'],['Tecnica Feynman in una riga','Spiega l’argomento con parole semplici: dove ti blocchi c’è un buco da colmare.'],['Qual è il tuo minimo vitale giornaliero?','10 minuti di schede o esercizi, anche nei giorni peggiori.'],['Dopo un turno di notte, meglio studiare tanto o dormire?','Ripasso breve e poi dormire: il sonno consolida la memoria.']],
+p:[['Prendi il calendario dei turni del prossimo mese e segna, giorno per giorno, quando fai il minimo vitale e quando le sessioni lunghe.','Un esempio: notte → 45-60 minuti di sessione lunga nella parte tranquilla del turno; mattina o pomeriggio → 10 minuti in pausa e 20 a casa; riposo → 45-90 minuti a mente fresca. Dopo l’ultima notte: solo schede, poi dormi.'],['Scegli una cosa che sai fare bene al lavoro e spiegala per iscritto in 5 righe a chi non l’ha mai vista.','Se usi parole tecniche senza spiegarle o salti dei passaggi, hai trovato i punti in cui il ragionamento ti sembra “ovvio” ma non lo è. È lo stesso controllo da fare su ogni argomento di matematica.']],
+g:[]},
+
+{id:'u1',t:'Numeri e frazioni',d:'Ordine delle operazioni, frazioni, percentuali.',
+s:[
+{h:'Ordine delle operazioni',b:`<p>Si procede sempre così: <b>parentesi</b>, poi <b>potenze</b>, poi <b>moltiplicazioni e divisioni</b> (da sinistra a destra), infine <b>addizioni e sottrazioni</b>.</p><div class="fx">3 + 4 · 2² = 3 + 4 · 4 = 3 + 16 = 19</div><p>L'errore tipico è fare prima 3 + 4 = 7.</p>`},
+{h:'Semplificare',b:`<p>Una frazione si semplifica dividendo numeratore e denominatore per il loro <b>massimo comun divisore</b> (MCD).</p><div class="fx">18/24 → MCD = 6 → 3/4</div>`},
+{h:'Somme di frazioni',b:`<p>Serve un denominatore comune, il più comodo è il <b>minimo comune multiplo</b> (mcm).</p><div class="fx">1/4 + 1/6 = 3/12 + 2/12 = 5/12</div><p>Attenzione: 1/4 + 1/6 <b>non</b> fa 2/10. Numeratori e denominatori non si sommano tra loro.</p>`},
+{h:'Prodotti e divisioni',b:`<p>Il prodotto è diretto: numeratore per numeratore, denominatore per denominatore. Dividere per una frazione significa <b>moltiplicare per la sua reciproca</b>.</p><div class="fx">2/3 : 4/5 = 2/3 · 5/4 = 10/12 = 5/6</div>`},
+{h:'Percentuali',b:`<p>Il p% di x è p/100 · x. Aumentare del 20% vuol dire moltiplicare per 1,20; scontare del 20% vuol dire moltiplicare per 0,80.</p><div class="fx">+10% e poi −10%: 1,10 · 0,90 = 0,99</div><p>Quindi aumentare e poi diminuire della stessa percentuale <b>non</b> riporta al prezzo iniziale. Lo userai tantissimo in economia.</p>`}],
+c:[['a/b + c/d = ?','(ad + bc)/bd, poi semplifica. Più comodo: usa il mcm dei denominatori.'],['Dividere per una frazione significa…','Moltiplicare per la sua reciproca: a/b : c/d = a/b · d/c'],['Ordine delle operazioni','Parentesi → potenze → × e : → + e −'],['Aumentare un prezzo del 15% equivale a…','Moltiplicarlo per 1,15'],['Come si semplifica una frazione?','Dividendo numeratore e denominatore per il loro MCD.'],['Aumento del 10% e poi calo del 10%: si torna al prezzo di partenza?','No: 1,1 · 0,9 = 0,99, cioè −1%.']],
+p:[['Calcola 2/3 + 5/6 − 1/4.','mcm(3, 6, 4) = 12. 8/12 + 10/12 − 3/12 = 15/12 = 5/4.'],['Calcola (3/4 : 9/8) · 3/2.','3/4 · 8/9 = 24/36 = 2/3; poi 2/3 · 3/2 = 1.'],['Un prodotto costa 80 €. Aumenta del 25% e poi viene scontato del 20%. Quanto costa alla fine?','80 · 1,25 = 100; 100 · 0,80 = 80 €. Caso particolare: 1,25 · 0,8 = 1, quindi torna al prezzo iniziale.']],
+g:['fracAdd','fracDiv','perc','order']},
+
+{id:'u2',t:'Potenze e radici',d:'Le regole degli esponenti, esponenti negativi e frazionari.',
+s:[
+{h:'Le regole delle potenze',b:`<p>Con la <b>stessa base</b>:</p><div class="fx">aᵐ · aⁿ = aᵐ⁺ⁿ &nbsp;&nbsp; aᵐ : aⁿ = aᵐ⁻ⁿ &nbsp;&nbsp; (aᵐ)ⁿ = aᵐ·ⁿ</div><p>Con lo <b>stesso esponente</b>: (a·b)ⁿ = aⁿ · bⁿ.</p>`},
+{h:'Esponente zero e negativo',b:`<div class="fx">a⁰ = 1 (a ≠ 0) &nbsp;&nbsp; a⁻ⁿ = 1/aⁿ</div><p>Esempio: 2⁻³ = 1/2³ = 1/8. Un esponente negativo non rende il numero negativo, lo "capovolge".</p>`},
+{h:'Trappole classiche',b:`<p>(a + b)² <b>non</b> è a² + b²: manca il doppio prodotto (lo vedrai nell'unità 3).</p><div class="fx">−3² = −9 &nbsp;&nbsp; ma &nbsp;&nbsp; (−3)² = 9</div><p>Senza parentesi, la potenza si applica solo al 3, non al segno.</p>`},
+{h:'Radici ed esponenti frazionari',b:`<p>Una radice è una potenza con esponente frazionario:</p><div class="fx">ⁿ√a = a^(1/n) &nbsp;&nbsp; a^(m/n) = (ⁿ√a)ᵐ</div><p>Esempio: 8^(2/3) = (∛8)² = 2² = 4. Inoltre √a · √b = √(ab) e, attenzione, √(a²) = |a|.</p>`},
+{h:'Portare fuori e razionalizzare',b:`<p>Cerca dentro la radice un fattore che sia un quadrato perfetto:</p><div class="fx">√50 = √(25 · 2) = 5√2</div><p>Razionalizzare significa togliere la radice dal denominatore: 1/√2 = √2/2 (moltiplichi sopra e sotto per √2).</p>`}],
+c:[['aᵐ · aⁿ = ?','aᵐ⁺ⁿ (stessa base: sommi gli esponenti)'],['(aᵐ)ⁿ = ?','aᵐ·ⁿ (moltiplichi gli esponenti)'],['a⁻ⁿ = ?','1/aⁿ'],['a⁰ = ?','1, se a ≠ 0'],['a^(m/n) = ?','(ⁿ√a)ᵐ, cioè la radice n-esima elevata alla m'],['√(a²) = ?','|a|, il valore assoluto'],['−3² e (−3)² valgono…','−9 e 9'],['1/√2 razionalizzato','√2/2']],
+p:[['Semplifica (2⁵ · 2⁻²) : 2⁴.','2⁵⁻²⁻⁴ = 2⁻¹ = 1/2.'],['Calcola 27^(2/3).','(∛27)² = 3² = 9.'],['Semplifica √12 + √27.','√12 = 2√3, √27 = 3√3. Somma: 5√3.']],
+g:['powRule','negExp','fracExp','sqrtS']},
+
+{id:'u3',t:'Calcolo letterale',d:'Polinomi, prodotti notevoli, scomposizioni.',
+s:[
+{h:'Monomi e polinomi',b:`<p>Si sommano solo i termini <b>simili</b> (stessa parte letterale): 3x² + 5x² = 8x². Nel prodotto si moltiplicano i coefficienti e si sommano gli esponenti: 2x³ · 4x² = 8x⁵.</p><p>Un segno meno davanti a una parentesi cambia il segno di <b>tutti</b> i termini: −(x − 3) = −x + 3.</p>`},
+{h:'Prodotti notevoli',b:`<div class="fx">(a + b)² = a² + 2ab + b²<br>(a − b)² = a² − 2ab + b²<br>(a + b)(a − b) = a² − b²<br>(a + b)³ = a³ + 3a²b + 3ab² + b³</div><p>Vanno saputi a memoria, in entrambe le direzioni: per sviluppare e per scomporre.</p>`},
+{h:'Scomporre in fattori',b:`<p><b>Raccoglimento</b>: 6x² + 9x = 3x(2x + 3).</p><p><b>Differenza di quadrati</b>: x² − 9 = (x − 3)(x + 3).</p><p><b>Trinomio</b> x² + sx + p: cerca due numeri con somma s e prodotto p.</p><div class="fx">x² + 5x + 6 = (x + 2)(x + 3) &nbsp; perché 2 + 3 = 5 e 2 · 3 = 6</div>`},
+{h:'Frazioni algebriche',b:`<p>Prima scomponi, poi semplifichi. Si semplificano solo <b>fattori</b> (cose moltiplicate), mai addendi.</p><div class="fx">(x² − 9)/(x − 3) = (x − 3)(x + 3)/(x − 3) = x + 3, con x ≠ 3</div><p>La condizione x ≠ 3 resta: il denominatore originale non può essere zero.</p>`}],
+c:[['(a + b)² = ?','a² + 2ab + b²'],['(a − b)² = ?','a² − 2ab + b²'],['(a + b)(a − b) = ?','a² − b²'],['Come si scompone x² + sx + p?','(x + m)(x + n) con m + n = s e m · n = p'],['Nelle frazioni algebriche si semplificano fattori o addendi?','Solo fattori, dopo aver scomposto.'],['6x² + 9x scomposto','3x(2x + 3)']],
+p:[['Sviluppa (2x − 3)².','4x² − 12x + 9.'],['Scomponi x² − x − 12.','Due numeri con somma −1 e prodotto −12: −4 e 3. Quindi (x − 4)(x + 3).'],['Semplifica (x² − 4)/(x² + 4x + 4).','(x − 2)(x + 2)/(x + 2)² = (x − 2)/(x + 2), con x ≠ −2.']],
+g:['sqBin','factTri','diffSq']},
+
+{id:'u4',t:'Equazioni di 1° grado e sistemi',d:'Risolvere, verificare, e il primo assaggio di gestionale: il punto di pareggio.',
+s:[
+{h:'Cos’è un’equazione',b:`<p>Un'uguaglianza vera solo per certi valori della x. Puoi <b>sommare o sottrarre</b> lo stesso termine a entrambi i membri, e <b>moltiplicare o dividere</b> per lo stesso numero diverso da zero: le soluzioni non cambiano.</p>`},
+{h:'Il metodo',b:`<p>Togli parentesi e denominatori, porta le x a sinistra e i numeri a destra (cambiando segno), dividi per il coefficiente.</p><div class="fx">3(x − 2) = x + 4 → 3x − 6 = x + 4 → 2x = 10 → x = 5</div><p>Verifica sempre: 3(5 − 2) = 9 e 5 + 4 = 9. ✔</p>`},
+{h:'Casi speciali',b:`<p>Se arrivi a <b>0x = 5</b> l'equazione è impossibile: nessuna x funziona. Se arrivi a <b>0x = 0</b> è indeterminata: va bene ogni x.</p>`},
+{h:'Sistemi 2×2',b:`<p>Due equazioni, due incognite. <b>Sostituzione</b>: ricavi una variabile da un'equazione e la sostituisci nell'altra. <b>Riduzione</b>: sommi o sottrai le equazioni per eliminare una variabile.</p><div class="fx">x + y = 5 e x − y = 1 → sommando: 2x = 6 → x = 3, y = 2</div><p>Geometricamente sono due rette: la soluzione è il punto in cui si incontrano. Rette parallele: nessuna soluzione.</p>`}],
+c:[['Cosa puoi fare a entrambi i membri di un’equazione?','Sommare/sottrarre lo stesso termine; moltiplicare/dividere per lo stesso numero ≠ 0.'],['0x = 5 è…','Impossibile: nessuna soluzione.'],['0x = 0 è…','Indeterminata: ogni x è soluzione.'],['Metodo di sostituzione','Ricavi una incognita da un’equazione e la sostituisci nell’altra.'],['Significato geometrico di un sistema 2×2','Intersezione di due rette.'],['Punto di pareggio','Quantità per cui ricavi = costi: p·x = CF + cv·x']],
+p:[['Risolvi (x + 1)/2 − (x − 1)/3 = 2.','Moltiplica tutto per 6: 3(x + 1) − 2(x − 1) = 12 → 3x + 3 − 2x + 2 = 12 → x = 7.'],['Risolvi il sistema 2x + 3y = 12, x − y = 1.','Dalla seconda x = y + 1. Sostituisci: 2y + 2 + 3y = 12 → y = 2, x = 3.'],['Un’azienda ha 1200 € di costi fissi e 8 € di costo per pezzo; vende ogni pezzo a 14 €. Quanti pezzi deve vendere per andare in pareggio?','14x = 1200 + 8x → 6x = 1200 → x = 200 pezzi. È la tua prima analisi di break-even.']],
+g:['linEq','linEq2','sys2']},
+
+{id:'u5',t:'Equazioni di 2° grado',d:'Delta, formula risolutiva, somma e prodotto.',
+s:[
+{h:'Il discriminante',b:`<p>Forma standard: ax² + bx + c = 0 con a ≠ 0. Si calcola</p><div class="fx">Δ = b² − 4ac</div><p>Δ &gt; 0: due soluzioni distinte. Δ = 0: una soluzione (doppia). Δ &lt; 0: nessuna soluzione reale.</p>`},
+{h:'La formula risolutiva',b:`<div class="fx">x = (−b ± √Δ) / (2a)</div><p>Esempio: x² − 5x + 6 = 0 → Δ = 25 − 24 = 1 → x = (5 ± 1)/2 → x = 3 oppure x = 2.</p>`},
+{h:'Equazioni incomplete',b:`<p>Se manca c: ax² + bx = 0 → x(ax + b) = 0 → x = 0 oppure x = −b/a.</p><p>Se manca b: ax² + c = 0 → x² = −c/a, che ha soluzioni solo se −c/a ≥ 0.</p><p>Non serve la formula: è più veloce così.</p>`},
+{h:'Somma e prodotto',b:`<div class="fx">x₁ + x₂ = −b/a &nbsp;&nbsp; x₁ · x₂ = c/a</div><p>Utilissimo per controllare il risultato e per scomporre il trinomio al volo.</p>`}],
+c:[['Formula del Δ','Δ = b² − 4ac'],['Formula risolutiva','x = (−b ± √Δ)/(2a)'],['Se Δ < 0…','Nessuna soluzione reale.'],['Somma delle soluzioni','−b/a'],['Prodotto delle soluzioni','c/a'],['Come si risolve ax² + bx = 0?','Raccogli x: x(ax + b) = 0 → x = 0, x = −b/a']],
+p:[['Risolvi 2x² − 3x − 2 = 0.','Δ = 9 + 16 = 25. x = (3 ± 5)/4 → x = 2 oppure x = −1/2.'],['Risolvi 3x² − 12 = 0.','x² = 4 → x = ±2.'],['Risolvi x² + 2x + 5 = 0.','Δ = 4 − 20 = −16 < 0: nessuna soluzione reale.']],
+g:['quadR','deltaC','sumProd']},
+
+{id:'u6',t:'Disequazioni',d:'Il verso che si inverte, il segno della parabola, le fratte.',
+s:[
+{h:'La regola che tutti sbagliano',b:`<p>Si risolvono come le equazioni, ma se <b>moltiplichi o dividi per un numero negativo il verso si inverte</b>.</p><div class="fx">−2x &gt; 6 → x &lt; −3</div>`},
+{h:'Le soluzioni sono intervalli',b:`<p>x &gt; 3 si scrive anche (3, +∞); x ≤ 1 si scrive (−∞, 1]. La parentesi quadra vuol dire che l'estremo è incluso.</p>`},
+{h:'Secondo grado: pensa alla parabola',b:`<p>Trova le radici del trinomio. Se a &gt; 0 la parabola è rivolta verso l'alto, quindi:</p><div class="fx">ax² + bx + c &gt; 0 fuori dalle radici &nbsp;&nbsp; &lt; 0 tra le radici</div><p>Esempio: x² − 5x + 6 &lt; 0 → radici 2 e 3 → 2 &lt; x &lt; 3. Se Δ &lt; 0 e a &gt; 0, il trinomio è sempre positivo.</p>`},
+{h:'Disequazioni fratte',b:`<p>Per N/D &gt; 0 non si moltiplica per D (non sai il suo segno). Studi il segno di N e quello di D separatamente, fai la tabella dei segni e prendi gli intervalli giusti. Gli zeri del denominatore sono sempre esclusi.</p>`}],
+c:[['Quando si inverte il verso di una disequazione?','Quando moltiplichi o dividi per un numero negativo.'],['a > 0: dove il trinomio è positivo?','Fuori dalle radici (e negativo tra le radici).'],['Δ < 0 e a > 0: segno del trinomio?','Sempre positivo.'],['Nelle fratte, gli zeri del denominatore…','Sono sempre esclusi.'],['x ≤ 1 come intervallo','(−∞, 1]']],
+p:[['Risolvi 3 − 2x ≥ 7.','−2x ≥ 4 → dividi per −2 e inverti: x ≤ −2.'],['Risolvi x² − x − 6 > 0.','Radici −2 e 3, a > 0: fuori dalle radici → x < −2 oppure x > 3.'],['Risolvi (x − 1)/(x + 2) ≤ 0.','N ≥ 0 per x ≥ 1; D > 0 per x > −2. Tabella dei segni: frazione ≤ 0 per −2 < x ≤ 1 (−2 escluso perché annulla il denominatore).']],
+g:['linIneq','quadIneq']},
+
+{id:'u7',t:'Piano cartesiano e retta',d:'Pendenza, equazione della retta, distanza. E la retta dei costi.',
+s:[
+{h:'Punti e distanze',b:`<div class="fx">d = √((x₂ − x₁)² + (y₂ − y₁)²) &nbsp;&nbsp; M = ((x₁ + x₂)/2, (y₁ + y₂)/2)</div><p>La distanza è il teorema di Pitagora sul piano.</p>`},
+{h:'L’equazione y = mx + q',b:`<p><b>m</b> è la pendenza: di quanto sale y quando x aumenta di 1. <b>q</b> è il punto in cui la retta taglia l'asse y.</p><div class="fx">m = (y₂ − y₁)/(x₂ − x₁) &nbsp;&nbsp; retta per (x₀, y₀): y − y₀ = m(x − x₀)</div>`},
+{h:'Parallele e perpendicolari',b:`<p>Parallele: stessa pendenza. Perpendicolari: m₁ · m₂ = −1, cioè m₂ = −1/m₁.</p><p>Casi particolari: y = k è orizzontale (m = 0); x = k è verticale (pendenza non definita).</p>`},
+{h:'La retta in gestionale',b:`<p>Il costo totale di produzione è spesso una retta: C(x) = 8x + 1200. La pendenza (8) è il <b>costo variabile unitario</b>, q (1200) sono i <b>costi fissi</b>. Il ricavo R(x) = 14x è un'altra retta: il punto di pareggio è dove si incrociano.</p>`}],
+c:[['Pendenza tra due punti','m = (y₂ − y₁)/(x₂ − x₁)'],['Retta per un punto con pendenza m','y − y₀ = m(x − x₀)'],['Rette parallele','Hanno la stessa pendenza.'],['Rette perpendicolari','m₁ · m₂ = −1'],['Distanza tra due punti','√((x₂ − x₁)² + (y₂ − y₁)²)'],['In C(x) = 8x + 1200, cosa sono 8 e 1200?','Costo variabile per pezzo e costi fissi.']],
+p:[['Trova la retta per A(1, 2) e B(3, 8).','m = 6/2 = 3. y − 2 = 3(x − 1) → y = 3x − 1.'],['Distanza tra (−1, 2) e (2, 6).','√(3² + 4²) = √25 = 5.'],['Retta perpendicolare a y = 2x + 1 passante per (0, 3).','m = −1/2, q = 3 → y = −x/2 + 3.']],
+g:['slope','lineThrough','perp','dist']},
+
+{id:'u8',t:'Funzioni',d:'Dominio, grafici da riconoscere, parabola. La porta d’ingresso di Analisi I.',
+s:[
+{h:'Cos’è una funzione',b:`<p>Una regola che a ogni x del dominio associa <b>una e una sola</b> y. Se f(x) = x² + 1, allora f(2) = 5 e f(−2) = 5.</p><p>Quando sostituisci un numero negativo usa sempre le parentesi: f(−2) = (−2)² + 1.</p>`},
+{h:'Il dominio',b:`<p>È l'insieme delle x per cui l'espressione ha senso. Tre regole coprono quasi tutto:</p><div class="fx">denominatore ≠ 0 &nbsp;&nbsp; radice pari: argomento ≥ 0 &nbsp;&nbsp; logaritmo: argomento &gt; 0</div><p>Esempio: √(x − 3) esiste per x ≥ 3.</p>`},
+{h:'Grafici da riconoscere a colpo d’occhio',b:`<p>Retta, parabola y = x², valore assoluto y = |x|, iperbole y = 1/x, radice y = √x, esponenziale y = eˣ, logaritmo y = ln x. Disegnali a mano una volta ciascuno: in Analisi li darai per scontati.</p><p>Trasformazioni: f(x) + k sposta in su di k; f(x − h) sposta a destra di h; −f(x) ribalta rispetto all'asse x.</p>`},
+{h:'La parabola',b:`<p>y = ax² + bx + c. Se a &gt; 0 è rivolta verso l'alto, se a &lt; 0 verso il basso.</p><div class="fx">vertice: x_v = −b/(2a), y_v = f(x_v)</div>`},
+{h:'Pari, dispari, composte',b:`<p>Pari: f(−x) = f(x), simmetrica rispetto all'asse y (es. x²). Dispari: f(−x) = −f(x), simmetrica rispetto all'origine (es. x³).</p><p>Composta: f(g(x)) significa applicare prima g e poi f. In generale f(g(x)) ≠ g(f(x)).</p>`}],
+c:[['Dominio di una radice pari','Argomento ≥ 0'],['Dominio di un logaritmo','Argomento > 0'],['Dominio di una frazione','Denominatore ≠ 0'],['Vertice della parabola','x_v = −b/(2a), y_v = f(x_v)'],['f(x − h) rispetto a f(x)','Stesso grafico spostato a destra di h'],['Funzione pari','f(−x) = f(x), simmetrica rispetto all’asse y']],
+p:[['Trova il dominio di f(x) = (x + 1)/(x² − 4).','x² − 4 ≠ 0 → x ≠ 2 e x ≠ −2.'],['Trova il vertice di y = x² − 6x + 5.','x_v = 6/2 = 3; y_v = 9 − 18 + 5 = −4. V(3, −4).'],['f(x) = 2x − 1 e g(x) = x². Calcola f(g(3)) e g(f(3)).','f(g(3)) = f(9) = 17; g(f(3)) = g(5) = 25. L’ordine conta.']],
+g:['evalF','domain','vertex']},
+
+{id:'u9',t:'Esponenziali e logaritmi',d:'Proprietà, equazioni, e l’interesse composto.',
+s:[
+{h:'L’esponenziale',b:`<p>y = aˣ con a &gt; 0 e a ≠ 1. È <b>sempre positiva</b>. Cresce se a &gt; 1, decresce se 0 &lt; a &lt; 1. La base più usata in Analisi è e ≈ 2,718.</p>`},
+{h:'Il logaritmo',b:`<p>È l'operazione inversa: log_a(b) è l'esponente a cui elevare a per ottenere b.</p><div class="fx">log_a(b) = c &nbsp; ⇔ &nbsp; aᶜ = b</div><p>log₂(8) = 3 perché 2³ = 8. Esiste solo per b &gt; 0. ln è il logaritmo in base e.</p>`},
+{h:'Proprietà',b:`<div class="fx">log(xy) = log x + log y<br>log(x/y) = log x − log y<br>log(xⁿ) = n · log x<br>log_a(a) = 1 &nbsp;&nbsp; log_a(1) = 0</div><p>Cambio di base: log_a(b) = ln b / ln a. Attenzione: log(x + y) <b>non</b> si spezza.</p>`},
+{h:'Equazioni esponenziali',b:`<p>Se riesci, scrivi tutto nella stessa base: 4ˣ = 8 → 2²ˣ = 2³ → x = 3/2.</p><p>Altrimenti usi i logaritmi: 3ˣ = 7 → x = ln 7 / ln 3 ≈ 1,77.</p><p>In finanza: un capitale C al tasso i dopo t anni vale C(1 + i)ᵗ. Per sapere quando raddoppia risolvi (1 + i)ᵗ = 2.</p>`}],
+c:[['log_a(b) = c significa…','aᶜ = b'],['log(xy) = ?','log x + log y'],['log(xⁿ) = ?','n · log x'],['log_a(1) = ?','0'],['Per quali argomenti esiste il logaritmo?','Solo positivi: argomento > 0'],['Cambio di base','log_a(b) = ln b / ln a'],['Capitale C al tasso i dopo t anni','C(1 + i)ᵗ']],
+p:[['Calcola log₂(32) − log₃(9).','5 − 2 = 3.'],['Risolvi 4ˣ = 8.','2²ˣ = 2³ → 2x = 3 → x = 3/2.'],['1000 € al 5% annuo composto: dopo quanti anni raddoppiano?','1,05ᵗ = 2 → t = ln 2 / ln 1,05 ≈ 14,2. Servono 15 anni interi per superare 2000 €.']],
+g:['logEval','logSum','expEq']},
+
+{id:'u10',t:'Trigonometria',d:'Radianti, seno e coseno, valori da sapere a memoria.',
+s:[
+{h:'I radianti',b:`<p>In Analisi gli angoli si misurano in radianti. L'angolo giro è 2π.</p><div class="fx">radianti = gradi · π/180</div><p>180° = π, 90° = π/2, 60° = π/3, 45° = π/4, 30° = π/6.</p>`},
+{h:'La circonferenza goniometrica',b:`<p>Circonferenza di raggio 1 centrata nell'origine. Un angolo α individua il punto P = (cos α, sin α). Per questo seno e coseno stanno sempre tra −1 e 1.</p><div class="fx">sin²α + cos²α = 1 &nbsp;&nbsp; tan α = sin α / cos α</div>`},
+{h:'I valori da sapere',b:`<div class="fx">0: sin 0, cos 1<br>π/6: sin 1/2, cos √3/2<br>π/4: sin √2/2, cos √2/2<br>π/3: sin √3/2, cos 1/2<br>π/2: sin 1, cos 0</div><p>Trucco: il seno da 0 a π/2 vale √0/2, √1/2, √2/2, √3/2, √4/2. Il coseno fa lo stesso al contrario.</p>`},
+{h:'Segni e periodi',b:`<p>Nel secondo quadrante il seno è positivo e il coseno negativo; nel terzo entrambi negativi; nel quarto coseno positivo e seno negativo. Seno e coseno si ripetono ogni 2π, la tangente ogni π.</p>`},
+{h:'Triangoli rettangoli',b:`<p>Un cateto = ipotenusa · seno dell'angolo opposto = ipotenusa · coseno dell'angolo adiacente.</p><div class="fx">rampa lunga 10 m inclinata di 30° → sale di 10 · sin 30° = 5 m</div>`}],
+c:[['Da gradi a radianti','Moltiplica per π/180'],['Identità fondamentale','sin²α + cos²α = 1'],['tan α = ?','sin α / cos α'],['sin(π/6) = ?','1/2'],['cos(π/3) = ?','1/2'],['sin(π/4) = ?','√2/2'],['Periodo della tangente','π'],['Cateto in funzione dell’ipotenusa','ipotenusa · sin(angolo opposto)']],
+p:[['Converti 135° in radianti.','135 · π/180 = 3π/4.'],['sin α = 3/5 con α nel primo quadrante. Trova cos α e tan α.','cos α = √(1 − 9/25) = 4/5; tan α = (3/5)/(4/5) = 3/4.'],['Una rampa lunga 10 m forma un angolo di 30° con il terreno. Di quanto sale?','10 · sin 30° = 10 · 1/2 = 5 m.']],
+g:['degRad','trigV','trigId']}
+];
+
+const EXAMS=[
+['Primo anno',[['a1','Analisi matematica I',12],['a2','Analisi matematica II',9],['ch','Chimica',6],['fi','Fisica',12],['in','Informatica',12],['di','Elementi di diritto delle imprese',9]]],
+['Secondo anno',[['ea','Economia aziendale',6],['ie','Principi di ingegneria elettrica',6],['ft','Fisica tecnica industriale',9],['dt','Disegno tecnico industriale',9],['go','Gestione ed organizzazione aziendale',6],['ib','Impianti industriali e sistemi produttivi (base)',9],['ro','Ricerca operativa',9]]],
+['Terzo anno',[['sm','Scienza e tecnologia dei materiali',9],['ia','Impianti industriali e sistemi produttivi (avanzato)',9],['pp','Analisi e progettazione dei processi aziendali',9],['pe','Pianificazione energetica',9],['sc','Tre insegnamenti a scelta',18],['en','Lingua inglese',3],['t1','Tirocini formativi e di orientamento',3],['t2','Stage e tirocini',3],['pf','Prova finale',3]]]
+];
+const STEPS=[
+['s1','Contatta l’orientamento Unimercatorum: chiedi se ti puoi iscrivere subito o se conviene aspettare il bando del 2027, e quali convenzioni ci sono per i costi.'],
+['s2','Immatricolazione.'],
+['s3','Test di verifica della preparazione iniziale (si fa entro aprile). Il ripasso di matematica qui serve proprio a questo.'],
+['s4','Scegli la sede d’esame più comoda.'],
+['s5','Prenota il primo esame (serve aver seguito almeno l’80% delle videolezioni).']
+];
+const SHIFTS=[['mattina','Mattina',20],['pomeriggio','Pomeriggio',20],['notte','Notte',60],['riposo','Riposo',45]];
+
+/* ================= UTILITÀ ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ds(new Date());
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const rnz=(a,b)=>{let v=0;while(v===0)v=rnd(a,b);return v};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const N=n=>n<0?'−'+Math.abs(n):String(n===0?0:n);
+const fmt=n=>{if(!isFinite(n))return null;if(Number.isInteger(n))return N(n);const s=Math.abs(n).toLocaleString('it-IT',{maximumFractionDigits:2});return n<0?'−'+s:s};
+const frac=(n,d)=>{if(d===0||!isFinite(n)||!isFinite(d))return null;if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;return d===1?N(n):(n<0?'−':'')+Math.abs(n)+'/'+d};
+const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+const SUB={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};
+const sup=n=>String(n).split('').map(c=>SUP[c]||c).join('');
+const sub=n=>String(n).split('').map(c=>SUB[c]||c).join('');
+const poly=(cs,v='x')=>{let s='';const L=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const k=L-i,a=Math.abs(c);const co=(a===1&&k>0)?'':String(a);const vp=k===0?'':k===1?v:v+sup(k);if(!s)s=(c<0?'−':'')+co+vp;else s+=(c<0?' − ':' + ')+co+vp});return s||'0'};
+const lin2=(a,b,c)=>{let s=(a<0?'−':'')+(Math.abs(a)===1?'':Math.abs(a))+'x';s+=(b<0?' − ':' + ')+(Math.abs(b)===1?'':Math.abs(b))+'y';return s+' = '+N(c)};
+const piS=(n,d)=>{if(n===0)return '0';const g=gcd(n,d);n/=g;d/=g;const t=(n===1?'':n)+'π';return d===1?t:t+'/'+d};
+const mc=(q,ans,ds2,w)=>{const o=[String(ans)];for(const d of ds2){if(d==null)continue;const s=String(d);if(!o.includes(s))o.push(s);if(o.length===4)break}if(o.length<4&&/^−?\d+$/.test(String(ans))){const v=parseInt(String(ans).replace('−','-'));for(const d of [1,-1,2,-2,3]){const s=N(v+d);if(!o.includes(s))o.push(s);if(o.length===4)break}}const sh=shuffle(o);return {q,o:sh,a:sh.indexOf(String(ans)),w}};
+
+/* ================= GENERATORI DI ESERCIZI ================= */
+const G={
+fracAdd(){let b=rnd(2,9),d=rnd(2,9);while(d===b)d=rnd(2,9);const a=rnd(1,b-1),c=rnd(1,d-1);const L=b*d/gcd(b,d);const n1=a*L/b,n2=c*L/d;return mc(`${a}/${b} + ${c}/${d} = ?`,frac(a*d+c*b,b*d),[frac(a+c,b+d),frac(a*c,b*d),frac(a+c,L),frac(a*d+c*b,b+d)],`Denominatore comune ${L}: ${n1}/${L} + ${n2}/${L} = ${n1+n2}/${L} = ${frac(n1+n2,L)}.`)},
+fracDiv(){const a=rnd(1,9),c=rnd(1,9);let b=rnd(2,9),d=rnd(2,9);while(b===a)b=rnd(2,9);while(d===c)d=rnd(2,9);return mc(`${a}/${b} : ${c}/${d} = ?`,frac(a*d,b*c),[frac(a*c,b*d),frac(b*c,a*d),frac(a+d,b+c),frac(a*d+1,b*c),frac(2*a*d,b*c),frac(a*d,2*b*c)],`Dividere è moltiplicare per la reciproca: ${a}/${b} · ${d}/${c} = ${a*d}/${b*c} = ${frac(a*d,b*c)}.`)},
+perc(){const p=pick([5,10,15,20,25,30,40,50,75]),x=pick([40,60,80,120,160,200,240,300,400]);const r=p*x/100;return mc(`Quanto è il ${p}% di ${x}?`,fmt(r),[fmt(x/p),fmt(r*10),fmt(x-r),fmt(r/10)],`${p}% di ${x} = ${p}/100 · ${x} = ${fmt(r)}.`)},
+order(){const a=rnd(1,9),b=rnd(2,6),c=rnd(2,5);const r=a+b*c*c;return mc(`Quanto fa ${a} + ${b} · ${c}² ?`,N(r),[N((a+b)*c*c),N(a+(b*c)**2),N(a+b*c*2),N((a+b*c)*c),N(a+b+c*c)],`Prima la potenza: ${c}² = ${c*c}. Poi il prodotto: ${b} · ${c*c} = ${b*c*c}. Infine la somma: ${r}.`)},
+powRule(){if(Math.random()<.5){const m=rnd(2,9),n=rnd(2,9),k=rnd(1,9);const e=m+n-k;return mc(`a${sup(m)} · a${sup(n)} : a${sup(k)} = ?`,'a'+sup(e),['a'+sup(m*n-k),'a'+sup(m+n+k),'a'+sup(m-n-k),'a'+sup(m*n*k)],`Stessa base: nel prodotto sommi gli esponenti, nel quoziente li sottrai. ${m} + ${n} − ${k} = ${e}.`)}const m=rnd(2,5),n=rnd(3,5);return mc(`(a${sup(m)})${sup(n)} = ?`,'a'+sup(m*n),['a'+sup(m+n),'a'+sup(m**n),'a'+sup(n**m)],`Potenza di potenza: moltiplichi gli esponenti, ${m} · ${n} = ${m*n}.`)},
+negExp(){const b=pick([2,3,4,5,10]),n=b===10?rnd(1,3):rnd(2,3);const v=b**n;return mc(`${b}${sup(-n)} = ?`,`1/${v}`,[N(-v),`−1/${v}`,`1/${b*n}`,N(-b*n)],`Esponente negativo vuol dire reciproco: ${b}${sup(-n)} = 1/${b}${sup(n)} = 1/${v}.`)},
+fracExp(){const [B,r,n]=pick([[8,2,3],[27,3,3],[64,4,3],[16,2,4],[81,3,4],[32,2,5],[4,2,2],[9,3,2],[25,5,2]]);let m=pick([2,3]);if(m===n)m=n===2?3:2;const v=r**m;return mc(`${B}^(${m}/${n}) = ?`,N(v),[fmt(B*m/n),N(r*m),N(r+m),N(v*r),N(B*m),N(v+r)],`${B}^(${m}/${n}) = (${n===2?'√':sup(n)+'√'}${B})${sup(m)} = ${r}${sup(m)} = ${v}.`)},
+sqrtS(){const k=rnd(2,6),m=pick([2,3,5,6,7]);return mc(`√${k*k*m} = ?`,`${k}√${m}`,[`${m}√${k}`,`${k*k}√${m}`,`${m}√${k*k}`,`${k+1}√${m}`],`${k*k*m} = ${k*k} · ${m} e √${k*k} = ${k}, quindi √${k*k*m} = ${k}√${m}.`)},
+sqBin(){const a=rnd(1,9),s=pick([1,-1]),k=pick([1,1,2,3]);const A=(k===1?'':k)+'x';return mc(`(${A} ${s>0?'+':'−'} ${a})² = ?`,poly([k*k,2*k*a*s,a*a]),[poly([k*k,0,a*a]),poly([k*k,k*a*s,a*a]),poly([k*k,-2*k*a*s,a*a]),poly([k,2*k*a*s,a*a]),poly([k*k,0,-a*a])],`(A ${s>0?'+':'−'} B)² = A² ${s>0?'+':'−'} 2AB + B² con A = ${A} e B = ${a}: il doppio prodotto è ${2*k*a}x.`)},
+factTri(){let r1=rnz(-7,7),r2=rnz(-7,7);while(r2===r1||r2===-r1)r2=rnz(-7,7);const f=r=>r>0?`(x − ${r})`:`(x + ${-r})`;const F=(u,v)=>{const [p,q]=u<v?[u,v]:[v,u];return f(q)+f(p)};return mc(`Scomponi ${poly([1,-(r1+r2),r1*r2])}`,F(r1,r2),[F(-r1,-r2),F(-r1,r2),F(r1,-r2)],`Servono due numeri con somma ${N(-(r1+r2))} e prodotto ${N(r1*r2)}: sono ${N(-r1)} e ${N(-r2)}.`)},
+diffSq(){const a=rnd(2,9),k=pick([1,1,2,3]);const A=(k===1?'':k)+'x';return mc(`Scomponi ${poly([k*k,0,-a*a])}`,`(${A} − ${a})(${A} + ${a})`,[`(${A} − ${a})²`,`(${A} + ${a})²`,'non si scompone'],`Differenza di quadrati: A² − B² = (A − B)(A + B) con A = ${A} e B = ${a}.`)},
+linEq(){const a=rnd(2,9)*pick([1,-1]),x=rnd(-9,9),b=rnz(-9,9);const c=a*x+b;return mc(`Risolvi ${poly([a,b])} = ${N(c)}`,`x = ${N(x)}`,[`x = ${frac(c+b,a)}`,`x = ${N(-x)}`,`x = ${frac(c,a)}`,c-b?`x = ${frac(a,c-b)}`:null,`x = ${N(x+1)}`],`Porta ${N(b)} a destra cambiando segno: ${poly([a,0])} = ${N(c-b)}. Dividi per ${N(a)}: x = ${N(x)}.`)},
+linEq2(){const x=rnd(-6,6);const a=rnz(-6,6);let c=rnz(-6,6);while(c===a)c=rnz(-6,6);const b=rnd(-9,9),d=a*x+b-c*x;return mc(`Risolvi ${poly([a,b])} = ${poly([c,d])}`,`x = ${N(x)}`,[a+c?`x = ${frac(d-b,a+c)}`:null,`x = ${frac(d+b,a-c)}`,`x = ${N(-x)}`,`x = ${N(x+2)}`,`x = ${N(x-2)}`,`x = ${N(x+3)}`],`Le x a sinistra, i numeri a destra: ${poly([a-c,0])} = ${N(d-b)}, quindi x = ${N(x)}.`)},
+sys2(){const x=rnd(-5,5),y=rnd(-5,5);let a1,b1,a2,b2;do{a1=rnz(-4,4);b1=rnz(-4,4);a2=rnz(-4,4);b2=rnz(-4,4)}while(a1*b2-a2*b1===0);const c1=a1*x+b1*y,c2=a2*x+b2*y;const P=(u,v)=>`x = ${N(u)}, y = ${N(v)}`;return mc(`Risolvi il sistema:<br>${lin2(a1,b1,c1)}<br>${lin2(a2,b2,c2)}`,P(x,y),[P(y,x),P(-x,y),P(x,-y),P(-x,-y),P(x+1,y),P(x,y+1),P(x-1,y+1)],`Ricava un’incognita da un’equazione e sostituiscila nell’altra (oppure elimina una variabile sommando le equazioni). Controllo: con x = ${N(x)} e y = ${N(y)} entrambe le uguaglianze sono vere.`)},
+quadR(){let r1=rnd(-7,7),r2=rnd(-7,7);while(r2===r1)r2=rnd(-7,7);const p=Math.min(r1,r2),q=Math.max(r1,r2);const S=(u,v)=>`x = ${N(Math.min(u,v))} oppure x = ${N(Math.max(u,v))}`;return mc(`Risolvi ${poly([1,-(p+q),p*q])} = 0`,S(p,q),[S(-p,-q),S(p,-q),S(-p,q),'nessuna soluzione reale'],`Δ = ${(q-p)**2}, √Δ = ${q-p}. x = (${N(p+q)} ± ${q-p})/2, cioè ${N(p)} e ${N(q)}. Controllo: somma ${N(p+q)}, prodotto ${N(p*q)}.`)},
+deltaC(){const t=rnd(0,2);let a,b,c;if(t===0){a=rnd(1,3);let r1=rnd(-5,5),r2=rnd(-5,5);while(r2===r1)r2=rnd(-5,5);b=-a*(r1+r2);c=a*r1*r2}else if(t===1){const k=rnd(1,3),m=rnz(-5,5);a=k*k;b=2*k*m;c=m*m}else{a=rnd(1,3);b=rnd(-4,4);c=Math.floor(b*b/(4*a))+rnd(1,4)}const D=b*b-4*a*c;const L=['2 soluzioni reali distinte','1 soluzione (doppia)','nessuna soluzione reale'];const bs=b<0?`(${N(b)})`:N(b);return mc(`Quante soluzioni reali ha ${poly([a,b,c])} = 0?`,L[D>0?0:D===0?1:2],L,`Δ = b² − 4ac = ${bs}² − 4 · ${a} · ${c<0?'('+N(c)+')':N(c)} = ${N(D)}.`)},
+sumProd(){const a=rnd(1,3),r1=rnd(-6,6),r2=rnd(-6,6);const b=-a*(r1+r2),c=a*r1*r2;const s=Math.random()<.5;const ans=s?frac(-b,a):frac(c,a);return mc(`Per ${poly([a,b,c])} = 0, quanto vale ${s?'la somma':'il prodotto'} delle soluzioni?`,ans,s?[frac(b,a),frac(c,a),frac(-c,a),frac(-b+1,a)]:[frac(-c,a),frac(-b,a),frac(b,a),frac(c+1,a)],s?`Somma = −b/a = ${ans}.`:`Prodotto = c/a = ${ans}.`)},
+linIneq(){const a=rnd(2,6)*pick([1,-1,-1]),k=rnd(-6,6),b=rnd(-9,9);const c=a*k+b;const ops=['>','<','≥','≤'];const op=pick(ops);const fl={'>':'<','<':'>','≥':'≤','≤':'≥'};const r=a<0?fl[op]:op;return mc(`Risolvi ${poly([a,b])} ${op} ${N(c)}`,`x ${r} ${N(k)}`,ops.filter(o=>o!==r).map(o=>`x ${o} ${N(k)}`),a<0?`${poly([a,0])} ${op} ${N(c-b)}. Dividi per ${N(a)}, che è negativo: il verso si inverte, x ${r} ${N(k)}.`:`${poly([a,0])} ${op} ${N(c-b)}. Dividi per ${a}, positivo: il verso resta, x ${r} ${N(k)}.`)},
+quadIneq(){const p=rnd(-6,5),q=rnd(p+1,7);const op=pick(['>','<','≥','≤']);const out=s=>`x ${s?'<':'≤'} ${N(p)} oppure x ${s?'>':'≥'} ${N(q)}`;const inn=s=>`${N(p)} ${s?'<':'≤'} x ${s?'<':'≤'} ${N(q)}`;const st=op==='>'||op==='<',ou=op==='>'||op==='≥';return mc(`Risolvi ${poly([1,-(p+q),p*q])} ${op} 0`,ou?out(st):inn(st),[out(true),out(false),inn(true),inn(false)],`Radici ${N(p)} e ${N(q)}. Con a > 0 il trinomio è positivo fuori dalle radici e negativo tra le radici.${st?'':' Con l’uguale gli estremi sono inclusi.'}`)},
+slope(){let x1=rnd(-5,5),x2=rnd(-5,5);while(x2===x1)x2=rnd(-5,5);const y1=rnd(-6,6),y2=rnd(-6,6);const dy=y2-y1,dx=x2-x1;return mc(`Pendenza della retta per A(${N(x1)}, ${N(y1)}) e B(${N(x2)}, ${N(y2)})?`,frac(dy,dx),[frac(dx,dy),frac(-dy,dx),frac(y2+y1,x2+x1),frac(dy+1,dx),'non è definita',frac(dy-1,dx)],`m = (y₂ − y₁)/(x₂ − x₁) = ${N(dy)}/${N(dx)} = ${frac(dy,dx)}.`)},
+lineThrough(){const x0=rnd(-5,5),y0=rnd(-6,6),m=rnz(-4,4);const L=(mm,qq)=>`y = ${poly([mm,qq])}`;return mc(`Retta con pendenza ${N(m)} passante per P(${N(x0)}, ${N(y0)})?`,L(m,y0-m*x0),[L(m,y0+m*x0),L(-m,y0-m*x0),L(m,x0-m*y0),L(m,y0),L(m,y0-m*x0+1),L(-m,-(y0-m*x0)),L(m,-(y0-m*x0)-1)],`q = y₀ − m · x₀ = ${N(y0)} − (${N(m)}) · (${N(x0)}) = ${N(y0-m*x0)}.`)},
+perp(){const m=pick([2,3,4,5,-2,-3,-4,-5]),q=rnd(-5,5);return mc(`Pendenza di una retta perpendicolare a y = ${poly([m,q])}?`,frac(-1,m),[frac(1,m),N(-m),N(m)],`Perpendicolari: m₁ · m₂ = −1, quindi m₂ = −1/(${N(m)}) = ${frac(-1,m)}.`)},
+dist(){const [a,b,c]=pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17]]);const sw=Math.random()<.5;const dx=(sw?b:a)*pick([1,-1]),dy=(sw?a:b)*pick([1,-1]);const x1=rnd(-5,5),y1=rnd(-5,5);return mc(`Distanza tra A(${N(x1)}, ${N(y1)}) e B(${N(x1+dx)}, ${N(y1+dy)})?`,N(c),[N(a+b),N(c*c),N(Math.abs(b-a)),N(c+1)],`d = √(${Math.abs(dx)}² + ${Math.abs(dy)}²) = √${c*c} = ${c}.`)},
+evalF(){const a=rnz(-3,3),b=rnd(-5,5),c=rnd(-5,5),x=rnz(-3,3);const v=a*x*x+b*x+c;return mc(`f(x) = ${poly([a,b,c])}. Quanto vale f(${N(x)})?`,N(v),[N(-a*x*x+b*x+c),N(a*x*x-b*x+c),N(2*a*x+b*x+c),N(v+1)],`Sostituisci x = ${N(x)} tra parentesi: (${N(x)})² = ${x*x}. Quindi f(${N(x)}) = ${N(a*x*x)} ${b*x<0?'−':'+'} ${Math.abs(b*x)} ${c<0?'−':'+'} ${Math.abs(c)} = ${N(v)}.`)},
+domain(){const k=rnd(-6,6),t=rnd(0,3);const xk=poly([1,-k]);const F=[`√(${xk})`,`1/(${xk})`,`ln(${xk})`,`√(${poly([-1,k])})`];const A=[`x ≥ ${N(k)}`,`x ≠ ${N(k)}`,`x > ${N(k)}`,`x ≤ ${N(k)}`];const W=['Radice quadrata: l’argomento deve essere ≥ 0.','Frazione: il denominatore deve essere ≠ 0.','Logaritmo: l’argomento deve essere > 0.',`Radice quadrata: ${poly([-1,k])} ≥ 0, cioè x ≤ ${N(k)}.`];return mc(`Dominio di f(x) = ${F[t]}?`,A[t],A,W[t])},
+vertex(){const xv=rnd(-4,4),yv=rnd(-6,6);const b=-2*xv,c=xv*xv+yv;const V=(u,v)=>`V(${N(u)}, ${N(v)})`;return mc(`Vertice della parabola y = ${poly([1,b,c])}?`,V(xv,yv),[V(-xv,yv),V(xv,c),V(-xv,xv*xv-b*xv+c),V(xv,yv+1),V(xv+1,yv),V(yv,xv),V(xv-1,yv-1)],`x_v = −b/(2a) = ${N(xv)}; y_v = f(${N(xv)}) = ${N(yv)}.`)},
+logEval(){const b=pick([2,3,5,10]),k=rnd(-2,b===10?3:4);const arg=k>=0?N(b**k):`1/${b**(-k)}`;return mc(`log${sub(b)}(${arg}) = ?`,N(k),[N(-k),N(k+1),N(k-1),fmt(b**k)],`${b}${sup(k)} = ${arg}, quindi il logaritmo vale ${N(k)}.`)},
+logSum(){const i=rnd(1,5),j=rnd(1,5);const A=2**i,B=2**j;if(Math.random()<.6)return mc(`log₂ ${A} + log₂ ${B} = ?`,N(i+j),[N(i*j),`log₂ ${A+B}`,N(i+j+1),N(A+B)],`log₂ ${A} = ${i} e log₂ ${B} = ${j}: la somma è ${i+j}. Oppure: log₂(${A} · ${B}) = log₂ ${A*B} = ${i+j}.`);return mc(`log₂ ${A} − log₂ ${B} = ?`,N(i-j),[N(j-i),fmt(i/j),N(i+j),N(i-j+1)],`log₂ ${A} = ${i} e log₂ ${B} = ${j}: la differenza è ${N(i-j)}. Equivale a log₂(${A}/${B}).`)},
+expEq(){const p=rnd(1,4);let q=rnd(1,6);if(q===p)q=p+1;const L=2**p,R=2**q;return mc(`Risolvi ${L}ˣ = ${R}`,`x = ${frac(q,p)}`,[`x = ${frac(p,q)}`,`x = ${frac(R,L)}`,`x = ${N(q-p)}`,`x = ${frac(q+1,p)}`],`In base 2: ${L} = 2${sup(p)} e ${R} = 2${sup(q)}. Quindi ${p===1?'':p}x = ${q} e x = ${frac(q,p)}.`)},
+degRad(){const d=pick([30,45,60,90,120,135,150,180,210,225,240,270,300,315,330,360]);return mc(`${d}° in radianti?`,piS(d,180),[piS(d,360),piS(d,90),piS(d+30,180),piS(d+45,180)],`Radianti = gradi · π/180: ${d} · π/180 = ${piS(d,180)}.`)},
+trigV(){const T=[[0,'0','1'],[30,'1/2','√3/2'],[45,'√2/2','√2/2'],[60,'√3/2','1/2'],[90,'1','0'],[120,'√3/2','−1/2'],[135,'√2/2','−√2/2'],[150,'1/2','−√3/2'],[180,'0','−1'],[270,'−1','0']];const [d,s,c]=pick(T);const isS=Math.random()<.5;const ans=isS?s:c,oth=isS?c:s;const neg=v=>v==='0'?'0':v.startsWith('−')?v.slice(1):'−'+v;return mc(`${isS?'sin':'cos'}(${piS(d,180)}) = ?`,ans,[oth,neg(ans),...shuffle(['0','1/2','√2/2','√3/2','1','−1/2','−√3/2','−1'])],`A ${d}° il punto sulla circonferenza goniometrica è (cos, sin) = (${c}, ${s}).`)},
+trigId(){const [a,b,c]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]);const sw=Math.random()<.5;const s=sw?a:b,co=sw?b:a;return mc(`α nel primo quadrante e sin α = ${s}/${c}. Quanto vale cos α?`,`${co}/${c}`,[`${c}/${co}`,frac(c-s,c),`${s}/${co}`,`−${co}/${c}`],`cos α = √(1 − sin²α) = √(1 − ${s*s}/${c*c}) = √(${co*co}/${c*c}) = ${co}/${c}, positivo nel primo quadrante.`)}
+};
+
+/* ================= STATO E SALVATAGGIO ================= */
+const KEY='quaderno.v1';
+const DEF=()=>({v:1,u:0,cards:{},read:{},ex:{},days:{},shift:null,exams:{},steps:{},doubts:[],cur:'m0',timer:null});
+let S=DEF();
+try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.v===1)S=Object.assign(DEF(),x)}catch(e){}
+let dref=null,ready=false,writing=false,pending=false,syncT=null,sync='local';
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+async function push(){if(!dref||!ready)return;if(writing){pending=true;return}writing=true;try{await dref.set(JSON.parse(JSON.stringify(S)));sync='cloud'}catch(e){sync='err'}writing=false;if(pending){pending=false;push()}}
+function save(){S.u=Date.now();saveLocal();clearTimeout(syncT);syncT=setTimeout(push,700)}
+async function initDb(){
+  if(!window.claude||!window.claude.use)return;
+  try{
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    dref=db.doc('data/users/'+id+'/quaderno');
+    const snap=await Promise.race([dref.get(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))]);
+    if(snap.exists){const r=JSON.parse(JSON.stringify(snap.data()));if((r.u||0)>(S.u||0)){S=Object.assign(DEF(),r);saveLocal();render()}else if((S.u||0)>(r.u||0)){ready=true;push()}}
+    else if(S.u){ready=true;push()}
+    ready=true;sync='cloud';if(route()==='progressi')render();
+  }catch(e){sync='local'}
+}
+
+/* ================= LOGICA ================= */
+const unitById=id=>UNITS.find(u=>u.id===id);
+const secs=u=>Math.min(S.read[u.id]||0,u.s.length);
+const isRead=u=>secs(u)>=u.s.length;
+const cids=u=>u.c.map((_,i)=>u.id+'-'+i);
+const cardById=id=>{const i=id.lastIndexOf('-');const u=unitById(id.slice(0,i));return u&&u.c[+id.slice(i+1)]?{u,c:u.c[+id.slice(i+1)]}:null};
+const curUnit=()=>unitById(S.cur)||UNITS[0];
+const unum=u=>UNITS.indexOf(u);
+function prog(u){const r=secs(u)/u.s.length;const ids=cids(u);const c=ids.filter(id=>(S.cards[id]||{}).b>=3).length/ids.length;if(!u.g.length)return Math.round((r*.5+c*.5)*100);const e=Math.min((S.ex[u.id]||{}).ok||0,15)/15;return Math.round((r*.4+c*.3+e*.3)*100)}
+function activate(u){let n=0;cids(u).forEach(id=>{if(!S.cards[id]){S.cards[id]={b:0,d:today()};n++}});return n}
+function markRead(u,k){S.read[u.id]=Math.max(S.read[u.id]||0,k);if(isRead(u))activate(u);save();advance()}
+const due=()=>Object.entries(S.cards).filter(([id,v])=>v.d<=today()&&cardById(id)).sort((a,b)=>a[1].d.localeCompare(b[1].d)||a[1].b-b[1].b).map(([id])=>id);
+const INT=[0,1,2,4,8,16,32,64];
+function grade(id,g){const c=S.cards[id]||{b:0};let b=c.b||0;if(g===2)b=Math.min(b+1,7);else if(g===1)b=Math.max(1,b);else b=1;S.cards[id]={b,d:g===0?today():addDays(today(),g===1?1:INT[b])};save()}
+function gensPool(){const out=[];UNITS.forEach(u=>{if(secs(u)>0||u===curUnit())u.g.forEach(g=>{out.push([u.id,g]);if(u===curUnit())out.push([u.id,g])})});return out}
+function addTime(sec){if(sec<5)return;const d=today();S.days[d]=(S.days[d]||0)+Math.round(Math.min(sec,4*3600));save()}
+const minToday=()=>Math.round((S.days[today()]||0)/60);
+const shiftToday=()=>S.shift&&S.shift.d===today()?S.shift.t:null;
+const target=()=>{const s=SHIFTS.find(x=>x[0]===shiftToday());return s?s[2]:10};
+const doneU=u=>isRead(u)&&(!u.g.length||((S.ex[u.id]||{}).ok||0)>=10);
+function advance(){const cu=curUnit();if(!doneU(cu))return;const n=UNITS.slice(unum(cu)+1).find(u=>!doneU(u));if(n){S.cur=n.id;save()}}
+
+/* ================= SESSIONI ================= */
+let SS=null;
+function start(kind,uid){
+  const it=[];const cu=uid?unitById(uid):curUnit();
+  if(kind==='quick'){due().slice(0,6).forEach(id=>it.push({k:'card',id}));const gp=gensPool();while(it.length<5&&gp.length&&(it.length<6)){const [u,g]=pick(gp);if(!secs(unitById(u))&&!isRead(cu))break;it.push({k:'ex',u,g})}if(!it.length){const s=secs(cu);if(s<cu.s.length)it.push({k:'read',u:cu.id,s});else cids(cu).slice(0,5).forEach(id=>it.push({k:'card',id}))}}
+  if(kind==='mid'){const s=secs(cu);if(s<cu.s.length){for(let i=s;i<Math.min(s+2,cu.s.length);i++)it.push({k:'read',u:cu.id,s:i});due().slice(0,3).forEach(id=>it.push({k:'card',id}));if(s+2>=cu.s.length)cu.g.forEach(g=>it.push({k:'ex',u:cu.id,g}))}else{due().slice(0,5).forEach(id=>it.push({k:'card',id}));const gp=gensPool();for(let i=0;i<7&&gp.length;i++){const [u,g]=pick(gp);it.push({k:'ex',u,g})}}}
+  if(kind==='drill'){for(let i=0;i<10;i++)it.push({k:'ex',u:cu.id,g:pick(cu.g)})}
+  if(kind==='cards'){activate(cu);save();shuffle(cids(cu)).forEach(id=>it.push({k:'card',id}))}
+  SS={kind,it,i:0,t0:Date.now(),ok:0,tot:0,cards:0,done:0,logged:false,uid:cu.id};
+  $('#ov').classList.add('on');document.body.style.overflow='hidden';draw();
+}
+const KL={quick:'2 minuti',mid:'10 minuti',drill:'Allenamento',cards:'Schede'};
+function draw(){
+  const o=$('#ovi');const n=SS.it.length;const pct=Math.round(SS.i/Math.max(n,1)*100);
+  let h=`<div class="otop"><div class="bar r" aria-hidden="true"><i style="width:${pct}%"></i></div><button type="button" class="ghost" id="ox">Chiudi</button></div>`;
+  if(SS.i>=n){
+    if(!SS.logged){SS.logged=true;addTime((Date.now()-SS.t0)/1000)}
+    const m=Math.max(1,Math.round((Date.now()-SS.t0)/60000));
+    h+=`<p class="kind">${KL[SS.kind]} · fatto</p><h1>Fatto.</h1><p class="q">${m} min · ${SS.tot?`${SS.ok} su ${SS.tot} esercizi giusti · `:''}${SS.cards} schede</p><p class="mu">Oggi sei a ${minToday()} di ${target()} minuti.</p><div class="row" style="margin-top:20px"><button type="button" class="pri" id="oa">Altri 2 minuti</button><button type="button" id="oc">Chiudi</button></div>`;
+    o.innerHTML=h;$('#ox').onclick=close;$('#oc').onclick=close;$('#oa').onclick=()=>{close();start('quick')};$('#oc').focus();return;
+  }
+  const t=SS.it[SS.i];
+  if(t.k==='read'){const u=unitById(t.u),s=u.s[t.s];h+=`<p class="kind">Lezione · Unità ${unum(u)} · ${esc(u.t)} · ${t.s+1}/${u.s.length}</p><div class="lesson"><h2 style="margin-top:0">${s.h}</h2>${s.b}</div><button type="button" class="pri next" id="on">Ho capito, avanti</button>`}
+  if(t.k==='card'){const x=cardById(t.id);h+=`<p class="kind">Scheda · ${esc(x.u.t)}</p><div class="card"><p class="q">${x.c[0]}</p><div id="oans"></div></div><button type="button" class="pri next" id="os">Mostra risposta</button><div class="grades" id="og" hidden><button type="button" data-g="0">Non lo sapevo</button><button type="button" data-g="1">Incerto</button><button type="button" class="pri" data-g="2">Lo sapevo</button></div>`}
+  if(t.k==='ex'){if(!t.x)t.x=G[t.g]();const u=unitById(t.u);h+=`<p class="kind">Esercizio · ${esc(u.t)}</p><p class="q">${t.x.q}</p><div id="oo">${t.x.o.map((v,i)=>`<button type="button" class="opt" data-i="${i}">${v}</button>`).join('')}</div><div id="ow"></div>`}
+  o.innerHTML=h;$('#ox').onclick=close;
+  if(t.k==='read'){$('#on').onclick=()=>{const u=unitById(t.u);const was=isRead(u);markRead(u,t.s+1);SS.done++;if(!was&&isRead(u)&&SS.kind!=='cards')cids(u).forEach(id=>{if(!SS.it.some(z=>z.id===id))SS.it.push({k:'card',id})});SS.i++;draw()};$('#on').focus()}
+  if(t.k==='card'){$('#os').onclick=()=>{$('#oans').innerHTML=`<div class="ans">${cardById(t.id).c[1]}</div>`;$('#os').hidden=true;$('#og').hidden=false;$('#og [data-g="2"]').focus()};$('#os').focus();
+    $('#og').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=+b.dataset.g;grade(t.id,g);SS.cards++;SS.done++;if(g===0&&!t.again)SS.it.push({k:'card',id:t.id,again:1});SS.i++;draw()}}
+  if(t.k==='ex'){$('#oo').onclick=e=>{const b=e.target.closest('.opt');if(!b||t.done)return;t.done=1;const i=+b.dataset.i;const ok=i===t.x.a;const all=[...document.querySelectorAll('.opt')];all.forEach(z=>z.disabled=true);all[t.x.a].classList.add('ok');if(!ok)b.classList.add('ko');SS.tot++;SS.done++;if(ok)SS.ok++;const r=S.ex[t.u]||{ok:0,tot:0};r.tot++;if(ok)r.ok++;S.ex[t.u]=r;save();advance();$('#ow').innerHTML=`<div class="why"><b>${ok?'Giusto.':'Non è questa.'}</b> ${t.x.w}</div><button type="button" class="pri next" id="on">Avanti</button>`;$('#on').onclick=()=>{SS.i++;draw()};$('#on').focus()}}
+  o.scrollTop=0;$('#ov').scrollTop=0;
+}
+function close(){if(SS&&!SS.logged&&SS.done>0)addTime((Date.now()-SS.t0)/1000);SS=null;$('#ov').classList.remove('on');document.body.style.overflow='';render()}
+
+/* timer della sessione lunga */
+function startTimer(m){S.timer={t0:Date.now(),m};save();location.hash='unita-'+curUnit().id;tick()}
+function tick(){const tb=$('#tb');if(!S.timer){tb.classList.remove('on');return}const el=Math.floor((Date.now()-S.timer.t0)/1000);if(el>6*3600){S.timer=null;save();tb.classList.remove('on');return}tb.classList.add('on');const tot=S.timer.m*60;const done=el>=tot;tb.classList.toggle('done',done);const v=Math.abs(tot-el);$('#tbt').textContent=(done?'+':'')+String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');$('#tbl').textContent=done?'Obiettivo raggiunto: pausa di 5 minuti':`Sessione lunga · ${S.timer.m} min`}
+$('#tbe').onclick=()=>{if(!S.timer)return;const sec=(Date.now()-S.timer.t0)/1000;S.timer=null;addTime(sec);save();tick();toast(`Registrati ${Math.round(sec/60)} minuti.`);render()};
+setInterval(tick,1000);
+
+let toastT=null,undoFn=null;
+function toast(msg,undo){const t=$('#toast');t.innerHTML='';const s=document.createElement('span');s.textContent=msg;t.appendChild(s);undoFn=undo||null;if(undo){const b=document.createElement('button');b.type='button';b.textContent='Annulla';b.onclick=()=>{undoFn&&undoFn();t.classList.remove('on')};t.appendChild(b)}t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),5000)}
+
+/* ================= VISTE ================= */
+const route=()=>location.hash.slice(1)||'oggi';
+function render(){
+  const r=route();const v=$('#view');
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r||(r.startsWith('unita-')&&a.dataset.r==='percorso')));
+  if(r.startsWith('unita-')&&unitById(r.slice(6)))v.innerHTML=vUnit(unitById(r.slice(6)));
+  else if(r==='percorso')v.innerHTML=vPath();
+  else if(r==='dubbi')v.innerHTML=vDoubts();
+  else if(r==='progressi')v.innerHTML=vStats();
+  else v.innerHTML=vHome();
+}
+function vHome(){
+  const nd=due().length,cu=curUnit();
+  const s=secs(cu),mt=minToday(),tg=target(),st=shiftToday();
+  const midTxt=s<cu.s.length?`Lezione: ${esc(cu.s[s].h)} (unità ${unum(cu)}), poi esercizi.`:'Esercizi misti dalle unità che hai fatto, più le schede in scadenza.';
+  const quickTxt=nd?`${nd} ${nd===1?'scheda':'schede'} da ripassare, poi esercizi veloci.`:(gensPool().length&&secs(cu)?'Esercizi veloci sulle unità fatte.':'Una pagina di lezione per cominciare.');
+  const step=STEPS.find(x=>!S.steps[x[0]]);
+  return `<p class="date">${new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Quaderno</h1>
+  <div class="sheet"><div class="row" style="justify-content:space-between"><b>Che turno fai oggi?</b></div><div class="chips" id="shifts">${SHIFTS.map(x=>`<button type="button" class="chip${st===x[0]?' on':''}" data-s="${x[0]}">${x[1]}</button>`).join('')}</div>
+  <div class="today" style="margin-top:12px"><span class="big">${mt}′</span><div><div class="bar r"><i style="width:${Math.min(100,Math.round(mt/tg*100))}%"></i></div><p class="sm mu" style="margin:6px 0 0">${st?`Obiettivo per un turno di ${SHIFTS.find(x=>x[0]===st)[1].toLowerCase()}: ${tg} minuti.`:'Minimo vitale: 10 minuti.'} ${mt>=tg?'Fatto, ottimo.':''}</p></div></div></div>
+  <div class="modes">
+   <button type="button" class="mode main" id="mq"><span class="n">2<small>min</small></span><span class="t">Al posto dello scroll</span><span class="d">${quickTxt}</span></button>
+   <button type="button" class="mode" id="mm"><span class="n">10<small>min</small></span><span class="t">Una pausa vera</span><span class="d">${midTxt}</span></button>
+   <div class="mode"><span class="n">45<small>+</small></span><span class="t">Sessione lunga</span><span class="d">Carta e penna sull’unità ${unum(cu)}: lezione, esercizi su carta, dubbi.</span><div class="row"><button type="button" class="pri" data-t="25">25 min</button><button type="button" data-t="50">50 min</button></div></div>
+  </div>
+  <div class="sheet"><p class="mu sm" style="margin:0">Unità attuale</p><h3 style="margin:.2em 0 .5em">${unum(cu)} · ${esc(cu.t)}</h3><div class="bar"><i style="width:${prog(cu)}%"></i></div><p class="sm mu">${prog(cu)}% · ${esc(cu.d)}</p><a href="#unita-${cu.id}">Apri l’unità</a></div>
+  ${step?`<div class="sheet"><p class="mu sm" style="margin:0">Prossimo passo per l’iscrizione</p><label class="chk" style="border:0"><input type="checkbox" data-step="${step[0]}"><span>${esc(step[1])}</span></label></div>`:''}`;
+}
+function vPath(){
+  const cfu=EXAMS.flatMap(y=>y[1]).reduce((t,e)=>t+(S.exams[e[0]]===2?e[2]:0),0);
+  const cu=curUnit();
+  return `<h1>Percorso</h1>
+  <h2>Fase 0 · Ripasso di matematica</h2><p>Da adesso a febbraio. Si parte dal metodo e si arriva a quello che serve per Analisi I e per il test di ingresso. Un’unità ogni 5-7 giorni è un buon ritmo.</p>
+  <ul class="ulist">${UNITS.map((u,i)=>`<li><a href="#unita-${u.id}" class="${u===cu?'cur':''}"><span class="num">${i}</span><span><b>${esc(u.t)}</b>${u===cu?'<span class="tag">attuale</span>':''}<br><span class="sm mu">${esc(u.d)}</span></span><span><span class="sm">${prog(u)}%</span><span class="bar" style="display:block;margin-top:4px"><i style="width:${prog(u)}%"></i></span></span></a></li>`).join('')}</ul>
+  <h2>Fase 1 · Iscrizione a Unimercatorum</h2><p class="mu">Gennaio – aprile 2027.</p>
+  <div class="sheet">${STEPS.map(s=>`<label class="chk"><input type="checkbox" data-step="${s[0]}"${S.steps[s[0]]?' checked':''}><span>${esc(s[1])}</span></label>`).join('')}</div>
+  <h2>Fase 2 · Ingegneria gestionale (L-9)</h2>
+  <div class="row"><span class="big">${cfu}</span><span>di 180 CFU</span></div><div class="bar r" style="margin:10px 0"><i style="width:${cfu/180*100}%"></i></div>
+  <p class="sm mu">Tocca lo stato di un esame per cambiarlo: da fare → in preparazione → superato. Piano dal regolamento del corso in vigore dall’a.a. 2023/24: controlla quello del tuo anno di iscrizione.</p>
+  ${EXAMS.map((y,yi)=>`<div class="sheet"><h3 style="margin-top:0">${y[0]} <span class="mu sm">· ${y[1].reduce((t,e)=>t+e[2],0)} CFU</span></h3>${y[1].map(e=>{const s=S.exams[e[0]]||0;return `<div class="exam"><span>${esc(e[1])} <span class="mu sm">· ${e[2]} CFU</span></span><button type="button" class="st s${s}" data-ex="${e[0]}">${['da fare','in preparazione','superato'][s]}</button></div>`}).join('')}</div>`).join('')}`;
+}
+function vUnit(u){
+  const i=unum(u),cur=u===curUnit(),nc=cids(u).length,r=isRead(u),e=S.ex[u.id]||{ok:0,tot:0};
+  return `<p><a href="#percorso">← Percorso</a></p><p class="mu" style="margin:0">Unità ${i}${cur?' · attuale':''}</p><h1>${esc(u.t)}</h1>
+  <div class="bar"><i style="width:${prog(u)}%"></i></div><p class="sm mu">${prog(u)}% · lezione ${secs(u)}/${u.s.length}${u.g.length?` · esercizi giusti ${e.ok} su ${e.tot}`:''}</p>
+  <div class="row">${u.g.length?`<button type="button" class="pri" data-go="drill">Allenati: 10 esercizi</button>`:''}<button type="button" data-go="cards">Ripassa le ${nc} schede</button>${cur?'':`<button type="button" class="ghost" data-cur="${u.id}">Rendila l’unità attuale</button>`}</div>
+  <div class="lesson">${u.s.map(s=>`<h3>${s.h}</h3>${s.b}`).join('')}</div>
+  ${r?'<p class="mu">Lezione completata: le schede sono nel ripasso.</p>':`<button type="button" class="pri" id="mr" style="margin-top:12px">Segna la lezione come letta</button>`}
+  <h2>Su carta</h2><p class="mu">Prendi il quaderno. Prova da solo, poi apri la soluzione.</p>
+  ${u.p.map((p,k)=>`<div class="prob"><b>${k+1}.</b> ${esc(p[0])}<details><summary>Soluzione</summary><p>${esc(p[1])}</p></details></div>`).join('')}
+  <p class="mu sm" style="margin-top:20px">Qualcosa non ti torna? Scrivilo in <a href="#dubbi">Dubbi</a>.</p>`;
+}
+function vDoubts(){
+  const L=S.doubts.slice().sort((a,b)=>(a.done-b.done)||b.ts-a.ts);
+  return `<h1>Dubbi</h1><p>Annota quello che non ti torna, appena succede. Nella sessione lunga riparti da qui.</p>
+  <form id="df" class="sheet"><label for="dq"><b>Nuovo dubbio</b></label><textarea id="dq" placeholder="Es. perché nel delta c’è il 4?"></textarea><button type="submit" class="pri" style="margin-top:10px">Aggiungi</button></form>
+  ${L.length?`<div class="sheet">${L.map(d=>`<div class="doubt${d.done?' done':''}"><input type="checkbox" aria-label="Risolto" data-dd="${d.id}"${d.done?' checked':''}><div><p style="margin:0">${esc(d.t)}</p><span class="sm mu">${new Date(d.ts).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</span></div><button type="button" data-dx="${d.id}">Elimina</button></div>`).join('')}</div>`:'<p class="mu">Nessun dubbio per ora.</p>'}`;
+}
+function vStats(){
+  const t=today();const days=[];for(let i=13;i>=0;i--){const d=addDays(t,-i);days.push([d,Math.round((S.days[d]||0)/60)])}
+  const mx=Math.max(30,...days.map(x=>x[1]));const w7=days.slice(7).reduce((a,x)=>a+x[1],0);
+  let act=0;for(let i=0;i<30;i++)if((S.days[addDays(t,-i)]||0)>=60)act++;
+  const cs=Object.entries(S.cards).filter(([id])=>cardById(id));const strong=cs.filter(([,v])=>v.b>=4).length;
+  const ex=Object.values(S.ex).reduce((a,x)=>({ok:a.ok+x.ok,tot:a.tot+x.tot}),{ok:0,tot:0});
+  const L='DLMMGVS';
+  return `<h1>Progressi</h1>
+  <div class="sheet"><b>Minuti al giorno, ultime due settimane</b><div class="bars">${days.map(([d,m])=>`<div class="${d===t?'t':''}" title="${d}: ${m} min"><span>${m||''}</span><i style="height:${Math.round(m/mx*100)}%"></i><span>${L[pd(d).getDay()]}</span></div>`).join('')}</div></div>
+  <div class="figs"><div class="sheet"><span class="big">${w7}′</span><p class="sm mu">negli ultimi 7 giorni</p></div><div class="sheet"><span class="big">${act}</span><p class="sm mu">giorni attivi su 30</p></div><div class="sheet"><span class="big">${strong}/${cs.length}</span><p class="sm mu">schede consolidate (ripassate bene 4 volte)</p></div><div class="sheet"><span class="big">${ex.tot?Math.round(ex.ok/ex.tot*100)+'%':'–'}</span><p class="sm mu">esercizi giusti (${ex.ok} su ${ex.tot})</p></div></div>
+  <p class="sm mu" style="margin-top:20px">${sync==='cloud'?'Progressi salvati sul tuo account Claude: li ritrovi su telefono e computer.':'Progressi salvati in questo browser. Fai un backup ogni tanto, o per passarli su un altro dispositivo.'}</p>
+  <h2>Backup e trasferimento</h2><div class="sheet"><p style="margin-top:0">Per portare i progressi su un altro dispositivo: qui premi <b>Copia codice</b>, poi sull’altro dispositivo incollalo sotto e premi <b>Importa</b>.</p>
+  <div class="row"><button type="button" class="pri" id="bx">Copia codice</button></div><textarea id="bxo" readonly hidden aria-label="Codice dei progressi" style="margin-top:10px;min-height:70px"></textarea>
+  <label for="bi" style="display:block;margin-top:16px"><b>Importa da un altro dispositivo</b></label><textarea id="bi" placeholder="Incolla qui il codice" style="min-height:70px"></textarea>
+  <div class="row" style="margin-top:10px"><button type="button" id="bim">Importa</button><span id="bmsg" class="sm mu"></span></div></div>`;
+}
+
+/* ================= EVENTI ================= */
+$('#view').addEventListener('click',e=>{
+  const b=e.target.closest('button,input');if(!b)return;
+  if(b.id==='mq')return start('quick');
+  if(b.id==='mm')return start('mid');
+  if(b.dataset.t)return startTimer(+b.dataset.t);
+  if(b.dataset.s){S.shift={d:today(),t:b.dataset.s};save();return render()}
+  if(b.dataset.go){const u=unitById(route().slice(6));return start(b.dataset.go,u.id)}
+  if(b.dataset.cur){S.cur=b.dataset.cur;save();toast('Unità attuale aggiornata.');return render()}
+  if(b.id==='mr'){const u=unitById(route().slice(6));markRead(u,u.s.length);toast(`Lezione completata: ${u.c.length} schede aggiunte al ripasso.`);return render()}
+  if(b.dataset.ex){const id=b.dataset.ex;S.exams[id]=((S.exams[id]||0)+1)%3;save();return render()}
+  if(b.dataset.step){S.steps[b.dataset.step]=b.checked;save();if(route()==='oggi'&&b.checked){toast('Passo segnato.');setTimeout(render,300)}return}
+  if(b.dataset.dd){const d=S.doubts.find(x=>x.id===b.dataset.dd);if(d){d.done=b.checked;save();render()}return}
+  if(b.id==='bx'){const code='QDN1.'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));const o=$('#bxo');o.hidden=false;o.value=code;o.select();try{navigator.clipboard.writeText(code).then(()=>toast('Codice copiato.'),()=>toast('Seleziona il testo e copialo a mano.'))}catch(err){toast('Seleziona il testo e copialo a mano.')}return}
+  if(b.id==='bim'){const raw=$('#bi').value.trim();let x=null;try{if(!raw.startsWith('QDN1.'))throw 0;x=JSON.parse(decodeURIComponent(escape(atob(raw.slice(5)))));if(!x||x.v!==1)throw 0}catch(err){$('#bmsg').textContent='Codice non valido: ricopialo per intero.';return}if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Conferma: sostituisci i progressi qui';$('#bmsg').textContent='I progressi di questo dispositivo verranno sostituiti.';return}const prev=S;S=Object.assign(DEF(),x,{timer:null});save();render();toast('Progressi importati.',()=>{S=prev;save();render()});return}
+  if(b.dataset.dx){const k=S.doubts.findIndex(x=>x.id===b.dataset.dx);if(k<0)return;const [d]=S.doubts.splice(k,1);save();render();toast('Dubbio eliminato.',()=>{S.doubts.push(d);save();render()});return}
+});
+$('#view').addEventListener('submit',e=>{if(e.target.id!=='df')return;e.preventDefault();const v=$('#dq').value.trim();if(!v)return;S.doubts.push({id:Date.now().toString(36),t:v.slice(0,1000),done:false,ts:Date.now()});save();render();toast('Dubbio salvato.')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SS)close()});
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+if('serviceWorker' in navigator&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();tick();initDb();
+}
+</script>
+</body>
+</html>
