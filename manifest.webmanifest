@@ -1,0 +1,16 @@
+{
+  "name": "EzStudy · Quaderno di studio",
+  "short_name": "EzStudy",
+  "description": "Ripasso di matematica e studio per ingegneria gestionale: schede, lezioni brevi ed esercizi infiniti.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7ff",
+  "theme_color": "#122056",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
